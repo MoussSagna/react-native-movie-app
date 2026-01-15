@@ -1,5 +1,4 @@
 import { Text, View, Image, ScrollView, ActivityIndicator, FlatList } from "react-native";
-import { Link } from "expo-router";
 import { images } from "@/constants/images";
 import { icons } from "@/constants/icons";
 import SearchBar from "@/components/SearchBar";

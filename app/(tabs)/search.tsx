@@ -1,11 +1,12 @@
-import {View, Text, Image, FlatList, ActivityIndicator} from 'react-native'
-import React, {useState} from 'react'
+import { View, Text, Image, FlatList, ActivityIndicator } from 'react-native'
+import React, { useEffect, useState } from 'react'
 import { images } from "@/constants/images";
 import MovieCard from "@/components/MovieCard";
 import useFetch from "@/services/useFetch";
 import { fetchMovies } from "@/services/api";
 import { icons } from "@/constants/icons";
 import SearchBar from "@/components/SearchBar";
+import {updateSearchCount} from "@/services/appwrite";
 
 const Search = () => {
 
@@ -13,15 +14,29 @@ const Search = () => {
     const {
         data: movies,
         loading,
-        error } = useFetch(() => fetchMovies({ query: searchQuery }),false)
+        refetch: loadingMovies,
+        reset,
+        error } = useFetch(() => fetchMovies({ query: searchQuery }), false)
+
+    useEffect(() => {
+
+        const timeoutId = setTimeout(async () => {
+            if (searchQuery.trim()) {
+                await loadingMovies()
+                if (movies && movies?.length > 0 && movies?.[0]) {
+                    updateSearchCount(searchQuery, movies[0])
+                }
+            } else {
+                reset()
+            }
+        }, 500)
+
+        return () => clearTimeout(timeoutId)
+    }, [searchQuery])
 
     return (
         <View className="flex-1 bg-primary">
-            <Image
-                source={images.bg}
-                className="flex-1 absolute w-full z-0"
-                resizeMode="cover"
-            />
+          
             <FlatList
                 data={movies}
                 keyExtractor={(item) => item.id.toString()}
@@ -41,26 +56,38 @@ const Search = () => {
                         </View>
                         <View className="my-5">
                             <SearchBar onPress={() => console.log('ok')} placeholder="Search movie..."
-                                       value={searchQuery}
-                                       onChangeText={(text) => setSearchQuery(text)} />
+                                value={searchQuery}
+                                onChangeText={(text) => setSearchQuery(text)} />
                         </View>
 
-                        { loading && (
-                            <ActivityIndicator  size={"large"} color="#000FF" className="my-3"/>
+                        {loading && (
+                            <ActivityIndicator size={"large"} color="#000FF" className="my-3" />
                         )}
 
                         {error && (
                             <Text className="text-red-500 px-5 my-3">Error : {error.message}</Text>
                         )}
 
-                        {!loading && !error && searchQuery.trim() && movies?.length > 0 && (
+                        {!loading && !error && searchQuery.trim() && movies?.length! > 0 && (
                             <Text className="text-xl font-bold text-white">Search result for {' '}
-                            <Text className="text-accent">{searchQuery}</Text></Text>
+                                <Text className="text-accent">{searchQuery}</Text></Text>
                         )}
 
                     </>
 
 
+                }
+
+                ListEmptyComponent={
+                    !loading && !error ? (
+                        <View className="mt-10 px-5">
+                            <Text className="text-center text-gray-500">
+                                {searchQuery.trim()
+                                    ? "No movies found"
+                                    : "Start typing to search for movies"}
+                            </Text>
+                        </View>
+                    ) : null
                 }
                 renderItem={({ item }) => (
                     <MovieCard {...item} />
