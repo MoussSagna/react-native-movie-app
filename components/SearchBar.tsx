@@ -5,7 +5,7 @@ import {icons} from '@/constants/icons'
 interface SearchBarProps {
     onPress: () => void,
     placeholder : string,
-    onChangeText: (text: string) => void,
+    onChangeText?: (text: string) => void,
     value: string
 }
 const SearchBar = ({ onPress, placeholder, value, onChangeText}: SearchBarProps) => {

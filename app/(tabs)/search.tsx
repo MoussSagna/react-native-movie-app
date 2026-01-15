@@ -1,4 +1,4 @@
-import { View, Text, Image, FlatList, ActivityIndicator } from 'react-native'
+import {View, Text, Image, FlatList, ActivityIndicator, ScrollView} from 'react-native'
 import React, { useEffect, useState } from 'react'
 import { images } from "@/constants/images";
 import MovieCard from "@/components/MovieCard";
@@ -19,13 +19,9 @@ const Search = () => {
         error } = useFetch(() => fetchMovies({ query: searchQuery }), false)
 
     useEffect(() => {
-
         const timeoutId = setTimeout(async () => {
             if (searchQuery.trim()) {
                 await loadingMovies()
-                if (movies && movies?.length > 0 && movies?.[0]) {
-                    updateSearchCount(searchQuery, movies[0])
-                }
             } else {
                 reset()
             }
@@ -34,9 +30,19 @@ const Search = () => {
         return () => clearTimeout(timeoutId)
     }, [searchQuery])
 
+    useEffect(() => {
+        if (movies && movies?.length > 0 && movies?.[0]) {
+            updateSearchCount(searchQuery, movies[0])
+        }
+    }, [movies]);
+
     return (
-        <View className="flex-1 bg-primary">
-          
+        <ScrollView showsVerticalScrollIndicator={false} className="flex-1 bg-primary">
+            <Image
+                source={images.bg}
+                className="flex-1 absolute w-full z-0"
+                resizeMode="cover"
+            />
             <FlatList
                 data={movies}
                 keyExtractor={(item) => item.id.toString()}
@@ -93,7 +99,7 @@ const Search = () => {
                     <MovieCard {...item} />
                 )}
             />
-        </View>
+        </ScrollView>
     )
 }
 
